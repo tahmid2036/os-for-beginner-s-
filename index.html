@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>অপারেটিং সিস্টেম গাইড</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Noto+Sans+Bengali:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --bg2: #111827;
+    --bg3: #1a2236;
+    --card: #161d2e;
+    --card-hover: #1e2a42;
+    --accent1: #38bdf8;
+    --accent2: #818cf8;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --accent5: #f472b6;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --border: rgba(255,255,255,0.07);
+    --glow1: rgba(56,189,248,0.15);
+    --glow2: rgba(129,140,248,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 3px; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(11,15,26,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-size: 1.2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .nav-logo span { font-size: 1.4rem; -webkit-text-fill-color: initial; }
+
+  .nav-links {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.8rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .nav-links a:hover { color: var(--accent1); background: var(--glow1); }
+
+  .hamburger {
+    display: none;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.2rem;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(56,189,248,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(129,140,248,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse 40% 30% at 10% 60%, rgba(52,211,153,0.06) 0%, transparent 50%);
+  }
+
+  /* Floating circuit dots */
+  .circuit-dots {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .dot {
+    position: absolute;
+    border-radius: 50%;
+    animation: floatDot linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes floatDot {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-100px) scale(1); opacity: 0; }
+  }
+
+  .hero-content { position: relative; z-index: 1; max-width: 800px; }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(56,189,248,0.1);
+    border: 1px solid rgba(56,189,248,0.3);
+    color: var(--accent1);
+    padding: 0.4rem 1rem;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    margin-bottom: 1.5rem;
+    animation: fadeInDown 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+    animation: fadeInDown 0.7s 0.1s ease both;
+  }
+
+  .hero h1 .highlight {
+    background: linear-gradient(135deg, var(--accent1) 0%, var(--accent2) 50%, var(--accent5) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto 2.5rem;
+    animation: fadeInDown 0.7s 0.2s ease both;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeInDown 0.7s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    color: #0b0f1a;
+    font-weight: 700;
+    padding: 0.85rem 2rem;
+    border-radius: 12px;
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: all 0.3s;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(56,189,248,0.35); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    font-weight: 600;
+    padding: 0.85rem 2rem;
+    border-radius: 12px;
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: all 0.3s;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-secondary:hover { background: var(--card); border-color: var(--accent2); }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    justify-content: center;
+    margin-top: 4rem;
+    animation: fadeInDown 0.7s 0.4s ease both;
+  }
+
+  .stat { text-align: center; }
+  .stat-num { font-size: 2rem; font-weight: 800; color: var(--accent1); }
+  .stat-label { font-size: 0.8rem; color: var(--text-muted); }
+
+  /* ─── MAIN CONTENT ─── */
+  main { position: relative; z-index: 1; }
+
+  .section {
+    padding: 6rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent1);
+    margin-bottom: 0.75rem;
+    padding: 0.3rem 0.75rem;
+    background: var(--glow1);
+    border-radius: 100px;
+    border: 1px solid rgba(56,189,248,0.2);
+  }
+
+  .section-title {
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    font-weight: 800;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+  }
+
+  .section-desc {
+    color: var(--text-muted);
+    max-width: 600px;
+    margin: 0 auto;
+    font-size: 1.05rem;
+  }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(255,255,255,0.02));
+    pointer-events: none;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(56,189,248,0.25);
+    background: var(--card-hover);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(56,189,248,0.1);
+  }
+
+  .card-icon {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1.25rem;
+    position: relative;
+  }
+
+  .card-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+  }
+
+  .card-text {
+    color: var(--text-muted);
+    font-size: 0.93rem;
+    line-height: 1.9;
+  }
+
+  /* ─── INTRO SECTION ─── */
+  .intro-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .intro-main {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 2.5rem;
+    grid-column: 1 / -1;
+  }
+
+  .intro-main .big-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .intro-main h3 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .intro-main p { color: var(--text-muted); font-size: 1rem; line-height: 2; }
+
+  .os-examples {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+
+  .os-badge {
+    padding: 0.4rem 1rem;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1px solid;
+  }
+
+  /* ─── KERNEL SECTION ─── */
+  #kernel { background: var(--bg2); }
+
+  .kernel-analogy {
+    background: linear-gradient(135deg, rgba(56,189,248,0.08), rgba(129,140,248,0.08));
+    border: 1px solid rgba(56,189,248,0.2);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .analogy-icon { font-size: 3rem; flex-shrink: 0; }
+
+  .kernel-roles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  /* ─── FLOW DIAGRAM ─── */
+  .flow-diagram {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+
+  .flow-nodes {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0;
+  }
+
+  .flow-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .node-box {
+    padding: 0.85rem 1.5rem;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    position: relative;
+    transition: transform 0.2s;
+  }
+
+  .node-box:hover { transform: scale(1.05); }
+
+  .node-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .flow-arrow {
+    font-size: 1.5rem;
+    color: var(--text-muted);
+    margin: 0 0.5rem;
+    padding-bottom: 1.5rem;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .node-user { background: rgba(52,211,153,0.15); border: 1px solid rgba(52,211,153,0.4); color: var(--accent3); }
+  .node-app { background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.4); color: var(--accent1); }
+  .node-os { background: rgba(129,140,248,0.15); border: 1px solid rgba(129,140,248,0.4); color: var(--accent2); }
+  .node-kernel { background: rgba(251,146,60,0.15); border: 1px solid rgba(251,146,60,0.4); color: var(--accent4); }
+  .node-hw { background: rgba(244,114,182,0.15); border: 1px solid rgba(244,114,182,0.4); color: var(--accent5); }
+
+  /* ─── CREATION STEPS ─── */
+  .steps-timeline {
+    position: relative;
+    padding-left: 3rem;
+  }
+
+  .steps-timeline::before {
+    content: '';
+    position: absolute;
+    left: 1.25rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent1), var(--accent2), var(--accent5));
+    border-radius: 1px;
+  }
+
+  .step-item {
+    position: relative;
+    margin-bottom: 2.5rem;
+    padding: 1.75rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    transition: all 0.3s;
+  }
+
+  .step-item:hover {
+    border-color: rgba(56,189,248,0.3);
+    transform: translateX(4px);
+  }
+
+  .step-dot {
+    position: absolute;
+    left: -2.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    border: 2px solid;
+  }
+
+  .step-item h4 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .step-item p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.8; }
+
+  /* ─── OS TYPES ─── */
+  .os-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .os-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.75rem;
+    transition: all 0.3s;
+    cursor: default;
+  }
+
+  .os-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  }
+
+  .os-logo {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .os-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .os-tagline { font-size: 0.75rem; font-weight: 600; margin-bottom: 0.75rem; opacity: 0.8; }
+  .os-desc { color: var(--text-muted); font-size: 0.87rem; line-height: 1.8; }
+
+  .os-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-weight: 600;
+    margin-top: 0.75rem;
+  }
+
+  /* ─── FEATURES ─── */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    transition: all 0.3s;
+  }
+
+  .feature-card:hover {
+    border-color: rgba(56,189,248,0.3);
+    transform: translateY(-3px);
+  }
+
+  .feature-icon-wrap {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+
+  .feature-content h4 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .feature-content p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.8; }
+
+  /* ─── COMPARISON TABLE ─── */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+  }
+
+  thead { background: var(--bg3); }
+  thead th {
+    padding: 1.25rem 1.5rem;
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--accent1);
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody td {
+    padding: 1rem 1.5rem;
+    font-size: 0.88rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(255,255,255,0.02); color: var(--text); }
+
+  .table-os-name { font-weight: 700; color: var(--text); font-size: 0.95rem; }
+
+  .difficulty-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .diff-easy { background: rgba(52,211,153,0.15); color: var(--accent3); border: 1px solid rgba(52,211,153,0.3); }
+  .diff-medium { background: rgba(251,146,60,0.15); color: var(--accent4); border: 1px solid rgba(251,146,60,0.3); }
+  .diff-hard { background: rgba(244,114,182,0.15); color: var(--accent5); border: 1px solid rgba(244,114,182,0.3); }
+
+  .check { color: var(--accent3); font-weight: 700; }
+  .cross { color: #f87171; }
+
+  /* ─── LEARN MORE ─── */
+  .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .resource-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    text-decoration: none;
+    transition: all 0.3s;
+    display: block;
+  }
+
+  .resource-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent2);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+  }
+
+  .resource-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .resource-title { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 0.5rem; }
+  .resource-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.7; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  footer .footer-logo {
+    font-size: 1.4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.75rem;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── DIVIDER ─── */
+  .section-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border), transparent);
+    margin: 0 auto;
+    max-width: 1200px;
+  }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .nav-links.open {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      top: 64px; left: 0; right: 0;
+      background: rgba(11,15,26,0.97);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem;
+      gap: 0.25rem;
+    }
+    .hamburger { display: block; }
+    .intro-grid { grid-template-columns: 1fr; }
+    .kernel-roles { grid-template-columns: 1fr; }
+    .os-grid { grid-template-columns: repeat(2, 1fr); }
+    .features-grid { grid-template-columns: 1fr; }
+    .resources-grid { grid-template-columns: 1fr; }
+    .flow-nodes { flex-direction: column; align-items: center; }
+    .flow-arrow { transform: rotate(90deg); margin: 0.25rem 0; padding: 0; }
+    .hero-stats { gap: 1.5rem; }
+    .steps-timeline { padding-left: 2.5rem; }
+  }
+
+  @media (max-width: 600px) {
+    .os-grid { grid-template-columns: 1fr; }
+    .section { padding: 4rem 1rem; }
+    .kernel-analogy { flex-direction: column; text-align: center; }
+  }
+
+  /* ─── SECTION SPECIFIC COLORS ─── */
+  #intro { padding-top: 7rem; }
+  #kernel { background: rgba(129,140,248,0.03); }
+  #relationship { background: rgba(52,211,153,0.02); }
+  #creation { background: rgba(251,146,60,0.02); }
+  #types { background: rgba(244,114,182,0.02); }
+  #features { background: rgba(56,189,248,0.02); }
+  #comparison { background: rgba(129,140,248,0.02); }
+
+  .highlight-box {
+    background: linear-gradient(135deg, rgba(56,189,248,0.06), rgba(129,140,248,0.06));
+    border: 1px solid rgba(56,189,248,0.15);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .highlight-box h4 { color: var(--accent1); margin-bottom: 0.5rem; font-size: 0.9rem; font-weight: 700; }
+  .highlight-box p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span>🖥️</span> OS গাইড
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#intro">পরিচিতি</a></li>
+    <li><a href="#kernel">কার্নেল</a></li>
+    <li><a href="#relationship">সম্পর্ক</a></li>
+    <li><a href="#creation">তৈরি প্রক্রিয়া</a></li>
+    <li><a href="#types">ধরনসমূহ</a></li>
+    <li><a href="#features">বৈশিষ্ট্য</a></li>
+    <li><a href="#comparison">তুলনা</a></li>
+    <li><a href="#learn">আরও শিখুন</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger">☰</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="circuit-dots" id="circuitDots"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🎓 শিক্ষার্থীদের জন্য বাংলায়</div>
+    <h1>
+      <span class="highlight">অপারেটিং সিস্টেম</span><br>
+      সহজ ভাষায় শিখুন
+    </h1>
+    <p>কম্পিউটার কীভাবে কাজ করে? OS কী? Kernel কী? এই গাইডে একদম সহজ বাংলায় সব বিষয় পরিষ্কারভাবে বোঝানো হয়েছে।</p>
+    <div class="hero-cta">
+      <a href="#intro" class="btn-primary">শেখা শুরু করুন →</a>
+      <a href="#comparison" class="btn-secondary">OS তুলনা দেখুন</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">৬</div>
+        <div class="stat-label">বিষয়</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">৬টি</div>
+        <div class="stat-label">OS পরিচিতি</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">১০০%</div>
+        <div class="stat-label">বাংলায়</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── 1. INTRO ─── -->
+<section id="intro" class="section">
+  <div class="section-header reveal">
+    <div class="section-tag">পাঠ ০১</div>
+    <h2 class="section-title">অপারেটিং সিস্টেম কী?</h2>
+    <p class="section-desc">OS হলো সেই সফটওয়্যার যা তোমার কম্পিউটারকে "জীবন্ত" করে তোলে।</p>
+  </div>
+
+  <div class="intro-grid">
+    <div class="intro-main reveal">
+      <span class="big-icon">🖥️</span>
+      <h3>সহজ কথায় OS কী?</h3>
+      <p>
+        কল্পনা করো তুমি একটি রেস্তোরাঁয় গেছ। সেখানে একজন <strong>ম্যানেজার</strong> আছেন যিনি — রান্নাঘর, ওয়েটার এবং কাস্টমারদের মধ্যে সমন্বয় করেন।
+        <br><br>
+        ঠিক তেমনি, <strong>অপারেটিং সিস্টেম (OS)</strong> হলো কম্পিউটারের সেই ম্যানেজার। এটি ব্যবহারকারী (তুমি), সফটওয়্যার (অ্যাপ) এবং হার্ডওয়্যার (CPU, RAM, HDD) — এই তিনের মধ্যে সেতুবন্ধন তৈরি করে।
+        <br><br>
+        OS ছাড়া কম্পিউটার শুধু একটি যন্ত্রাংশের বাক্স — কোনো কাজই করতে পারবে না।
+      </p>
+      <div class="os-examples">
+        <span class="os-badge" style="border-color:rgba(56,189,248,0.5);color:var(--accent1);background:rgba(56,189,248,0.08)">🪟 Windows</span>
+        <span class="os-badge" style="border-color:rgba(251,146,60,0.5);color:var(--accent4);background:rgba(251,146,60,0.08)"> Linux</span>
+        <span class="os-badge" style="border-color:rgba(129,140,248,0.5);color:var(--accent2);background:rgba(129,140,248,0.08)">🍎 macOS</span>
+        <span class="os-badge" style="border-color:rgba(52,211,153,0.5);color:var(--accent3);background:rgba(52,211,153,0.08)">🤖 Android</span>
+      </div>
+    </div>
+
+    <div class="card reveal" style="border-color: rgba(56,189,248,0.2);">
+      <div class="card-icon" style="background:rgba(56,189,248,0.1);">👤</div>
+      <div class="card-title">ব্যবহারকারী স্তর</div>
+      <div class="card-text">তুমি যখন মাউস ক্লিক করো বা কীবোর্ডে টাইপ করো — এটি হলো তোমার ইনপুট। OS সেই ইনপুট গ্রহণ করে সঠিক জায়গায় পাঠায়।</div>
+    </div>
+
+    <div class="card reveal" style="border-color: rgba(129,140,248,0.2);">
+      <div class="card-icon" style="background:rgba(129,140,248,0.1);">📦</div>
+      <div class="card-title">সফটওয়্যার স্তর</div>
+      <div class="card-text">Chrome, Word, YouTube — এগুলো সব অ্যাপ্লিকেশন। OS এই অ্যাপগুলোকে হার্ডওয়্যারের সাথে কথা বলতে সাহায্য করে।</div>
+    </div>
+
+    <div class="card reveal" style="border-color: rgba(52,211,153,0.2);">
+      <div class="card-icon" style="background:rgba(52,211,153,0.1);">⚙️</div>
+      <div class="card-title">হার্ডওয়্যার স্তর</div>
+      <div class="card-text">CPU, RAM, হার্ড ড্রাইভ, মনিটর — এগুলো কম্পিউটারের শারীরিক অংশ। OS এদের নিয়ন্ত্রণ করে সঠিকভাবে।</div>
+    </div>
+
+    <div class="card reveal" style="border-color: rgba(251,146,60,0.2);">
+      <div class="card-icon" style="background:rgba(251,146,60,0.1);">🔗</div>
+      <div class="card-title">সেতুর ভূমিকা</div>
+      <div class="card-text">OS ছাড়া কোনো অ্যাপ সরাসরি CPU-কে নির্দেশ দিতে পারত না। OS এই মধ্যস্থতার কাজটিই করে।</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ─── 2. KERNEL ─── -->
+<section id="kernel" class="section">
+  <div class="section-header reveal">
+    <div class="section-tag" style="color:var(--accent2);background:var(--glow2);border-color:rgba(129,140,248,0.2)">পাঠ ০২</div>
+    <h2 class="section-title">কার্নেল কী?</h2>
+    <p class="section-desc">কার্নেল হলো অপারেটিং সিস্টেমের হৃৎপিণ্ড — সবচেয়ে গুরুত্বপূর্ণ মূল অংশ।</p>
+  </div>
+
+  <div class="kernel-analogy reveal">
+    <div class="analogy-icon">🏛️</div>
+    <div>
+      <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:0.5rem;color:var(--accent2)">সহজ উপমা দিয়ে বোঝো</h3>
+      <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.9">
+        কল্পনা করো OS হলো একটি বিশাল সরকার। তাহলে <strong style="color:var(--text)">কার্নেল হলো সেই সরকারের প্রধানমন্ত্রী</strong> — যিনি সবকিছু সরাসরি পরিচালনা করেন। বাইরের মানুষ (ব্যবহারকারী) সরাসরি প্রধানমন্ত্রীর সাথে কথা বলতে পারে না, মন্ত্রণালয় (OS) এর মাধ্যমে যোগাযোগ হয়। কিন্তু আসল কাজটা প্রধানমন্ত্রীই (Kernel) করেন।
+      </p>
+    </div>
+  </div>
+
+  <div class="kernel-roles">
+    <div class="card reveal" style="border-top: 3px solid var(--accent1);">
+      <div class="card-icon" style="background:rgba(56,189,248,0.12);">🧠</div>
+      <div class="card-title">CPU ব্যবস্থাপনা</div>
+      <div class="card-text">কার্নেল সিদ্ধান্ত নেয় কোন প্রোগ্রামটি কখন CPU ব্যবহার করবে। এটি "প্রসেস শিডিউলিং" নামে পরিচিত। একাধিক অ্যাপ একসাথে চললে কার্নেলই সব সামলায়।</div>
+      <div class="highlight-box">
+        <h4>🔧 উদাহরণ</h4>
+        <p>তুমি গান শুনছ আর একই সাথে ব্রাউজিং করছ — কার্নেলই এই দুটো কাজ পর্যায়ক্রমে চালায়।</p>
+      </div>
+    </div>
+
+    <div class="card reveal" style="border-top: 3px solid var(--accent2);">
+      <div class="card-icon" style="background:rgba(129,140,248,0.12);">💾</div>
+      <div class="card-title">মেমোরি ব্যবস্থাপনা</div>
+      <div class="card-text">RAM-এর কোন অংশ কোন প্রোগ্রামকে দেওয়া হবে তা কার্নেল নির্ধারণ করে। কোনো প্রোগ্রাম যেন অন্যের মেমোরিতে ঢুকতে না পারে তাও কার্নেল নিশ্চিত করে।</div>
+      <div class="highlight-box">
+        <h4>🔧 উদাহরণ</h4>
+        <p>Chrome বেশি মেমোরি নিতে থাকলে কার্নেল পুরনো ডেটা সরিয়ে নতুনকে জায়গা দেয়।</p>
+      </div>
+    </div>
+
+    <div class="card reveal" style="border-top: 3px solid var(--accent3);">
+      <div class="card-icon" style="background:rgba(52,211,153,0.12);">🔌</div>
+      <div class="card-title">হার্ডওয়্যার নিয়ন্ত্রণ</div>
+      <div class="card-text">কীবোর্ড, মাউস, প্রিন্টার — এই সব ডিভাইসের সাথে কার্নেলই কথা বলে। ড্রাইভারের মাধ্যমে কার্নেল প্রতিটি ডিভাইসকে সঠিকভাবে পরিচালনা করে।</div>
+      <div class="highlight-box">
+        <h4>🔧 উদাহরণ</h4>
+        <p>তুমি প্রিন্ট দিলে কার্নেল প্রিন্টার ড্রাইভারকে নির্দেশ দেয় কীভাবে কাগজে ছাপাতে হবে।</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ─── 3. RELATIONSHIP ─── -->
+<section id="relationship" class="section">
+  <div class="section-header reveal">
+    <div class="section-tag" style="color:var(--accent3);background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.2)">পাঠ ০৩</div>
+    <h2 class="section-title">OS এবং Kernel-এর সম্পর্ক</h2>
+    <p class="section-desc">এই দুটি একই জিনিস নয় — কিন্তু একটি ছাড়া অপরটি অচল।</p>
+  </div>
+
+  <div class="flow-diagram reveal">
+    <h3 style="margin-bottom:2.5rem;font-size:1.2rem;color:var(--text-muted)">ডেটার প্রবাহ: তুমি থেকে হার্ডওয়্যার পর্যন্ত</h3>
+    <div class="flow-nodes">
+      <div class="flow-node">
+        <div class="node-box node-user">👤 ব্যবহারকারী</div>
+        <div class="node-label">তুমি ক্লিক করলে</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="node-box node-app">📱 অ্যাপ্লিকেশন</div>
+        <div class="node-label">Chrome / Word</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="node-box node-os">🖥️ OS</div>
+        <div class="node-label">অনুরোধ প্রক্রিয়া</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="node-box node-kernel">⚡ Kernel</div>
+        <div class="node-label">মূল নিয়ন্ত্রক</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="node-box node-hw">🔧 হার্ডওয়্যার</div>
+        <div class="node-label">CPU · RAM · Disk</div>
+      </div>
+    </div>
+
+    <div style="margin-top:3rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;text-align:left;">
+      <div style="background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.15);border-radius:14px;padding:1.5rem;">
+        <h4 style="color:var(--accent1);margin-bottom:0.75rem;font-size:0.95rem;">🖥️ OS কী করে?</h4>
+        <ul style="list-style:none;color:var(--text-muted);font-size:0.88rem;line-height:2;">
+          <li>✅ ব্যবহারকারীর সাথে কথা বলে (GUI/CLI)</li>
+          <li>✅ অ্যাপ চালু ও বন্ধ করে</li>
+          <li>✅ ফাইল সিস্টেম পরিচালনা করে</li>
+          <li>✅ Kernel-এর কাজকে সহজ করে উপস্থাপন করে</li>
+        </ul>
+      </div>
+      <div style="background:rgba(251,146,60,0.06);border:1px solid rgba(251,146,60,0.15);border-radius:14px;padding:1.5rem;">
+        <h4 style="color:var(--accent4);margin-bottom:0.75rem;font-size:0.95rem;">⚡ Kernel কী করে?</h4>
+        <ul style="list-style:none;color:var(--text-muted);font-size:0.88rem;line-height:2;">
+          <li>✅ সরাসরি হার্ডওয়্যারকে নিয়ন্ত্রণ করে</li>
+          <li>✅ CPU ও RAM বরাদ্দ করে</li>
+          <li>✅ নিরাপত্তা নিশ্চিত করে</li>
+          <li>✅ OS-এর সবচেয়ে নিচের স্তর</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ─── 4. CREATION ─── -->
+<section id="creation" class="section">
+  <div class="section-header reveal">
+    <div class="section-tag" style="color:var(--accent4);background:rgba(251,146,60,0.1);border-color:rgba(251,146,60,0.2)">পাঠ ০৪</div>
+    <h2 class="section-title">OS কীভাবে তৈরি হয়?</h2>
+    <p class="section-desc">একটি অপারেটিং সিস্টেম তৈরি করতে অনেক ধাপ পার করতে হয়।</p>
+  </div>
+
+  <div class="steps-timeline">
+
+    <div class="step-item reveal">
+      <div class="step-dot" style="background:rgba(56,189,248,0.15);color:var(--accent1);border-color:var(--accent1);">১</div>
+      <h4>🚀 বুটলোডার (Bootloader)</h4>
+      <p>কম্পিউটার চালু হলে সবার আগে <strong>BIOS/UEFI</strong> চালু হয়, তারপর বুটলোডার। এটি হার্ড ড্রাইভ থেকে OS-কে মেমোরিতে লোড করে। ধরো, এটি হলো কম্পিউটারের "জেগে ওঠার প্রক্রিয়া"। জনপ্রিয় বুটলোডার: GRUB (Linux), Windows Boot Manager।</p>
+    </div>
+
+    <div class="step-item reveal">
+      <div class="step-dot" style="background:rgba(129,140,248,0.15);color:var(--accent2);border-color:var(--accent2);">২</div>
+      <h4>⚡ কার্নেল ডেভেলপমেন্ট</h4>
+      <p>OS-এর সবচেয়ে গুরুত্বপূর্ণ অংশ কার্নেল তৈরি করা হয়। এটি সাধারণত <strong>C এবং Assembly</strong> ভাষায় লেখা হয়। Linux Kernel-এর কোড লক্ষাধিক লাইনের! কার্নেল CPU, মেমোরি এবং ডিভাইস ব্যবস্থাপনার কোড ধারণ করে।</p>
+    </div>
+
+    <div class="step-item reveal">
+      <div class="step-dot" style="background:rgba(52,211,153,0.15);color:var(--accent3);border-color:var(--accent3);">৩</div>
+      <h4>🔌 ডিভাইস ড্রাইভার</h4>
+      <p>প্রতিটি হার্ডওয়্যারের জন্য আলাদা <strong>ড্রাইভার</strong> লেখা হয়। মাউস ড্রাইভার, কীবোর্ড ড্রাইভার, GPU ড্রাইভার — এগুলো না থাকলে হার্ডওয়্যার কাজ করে না। নতুন ডিভাইস কিনলে তাই ড্রাইভার ইনস্টল করতে হয়।</p>
+    </div>
+
+    <div class="step-item reveal">
+      <div class="step-dot" style="background:rgba(251,146,60,0.15);color:var(--accent4);border-color:var(--accent4);">৪</div>
+      <h4>📁 ফাইল সিস্টেম</h4>
+      <p>ফাইল ও ফোল্ডার কীভাবে সংরক্ষিত হবে তার কাঠামো তৈরি হয়। Windows ব্যবহার করে <strong>NTFS</strong>, Linux ব্যবহার করে <strong>ext4</strong>, macOS ব্যবহার করে <strong>APFS</strong>। এটি হলো তোমার ফাইলগুলোর "লাইব্রেরি সিস্টেম"।</p>
+    </div>
+
+    <div class="step-item reveal">
+      <div class="step-dot" style="background:rgba(244,114,182,0.15);color:var(--accent5);border-color:var(--accent5);">৫</div>
+      <h4>🖱️ ইউজার ইন্টারফেস (CLI / GUI)</h4>
+      <p>সর্বশেষ তৈরি হয় ব্যবহারকারীর মুখোশ — <strong>GUI</strong> (গ্রাফিকাল) বা <strong>CLI</strong> (টার্মিনাল)। Windows-এর ডেস্কটপ, macOS-এর Dock, Linux-এর GNOME/KDE — এগুলো সবই UI। এই অংশটি ব্যবহারকারীর কাছে OS-কে সুন্দরভাবে উপস্থাপন করে।</p>
+    </div>
+
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ─── 5. TYPES ─── -->
+<section id="types" class="section">
+  <div class="section-header reveal">
+    <div class="section-tag" style="color:var(--accent5);background:rgba(244,114,182,0.1);border-color:rgba(244,114,182,0.2)">পাঠ ০৫</div>
+    <h2 class="section-title">জনপ্রিয় অপারেটিং সিস্টেমসমূহ</h2>
+    <p class="section-desc">বিভিন্ন কাজের জন্য বিভিন্ন OS — প্রতিটির নিজস্ব বিশেষত্ব আছে।</p>
+  </div>
+
+  <div class="os-grid">
+
+    <div class="os-card reveal" style="border-color:rgba(56,189,248,0.2);">
+      <div class="os-logo" style="background:rgba(56,189,248,0.1);">🪟</div>
+      <div class="os-name" style="color:var(--accent1);">Windows</div>
+      <div class="os-tagline" style="color:var(--accent1);">Microsoft এর পণ্য</div>
+      <div class="os-desc">পৃথিবীর সবচেয়ে বেশি ব্যবহৃত OS। গেমিং, অফিস কাজ, এবং সাধারণ ব্যবহারের জন্য আদর্শ। ইনস্টল ও ব্যবহার অত্যন্ত সহজ।</div>
+      <div class="os-tag" style="background:rgba(56,189,248,0.1);color:var(--accent1);border:1px solid rgba(56,189,248,0.3);">🎮 গেমিং পছন্দ</div>
+    </div>
+
+    <div class="os-card reveal" style="border-color:rgba(251,146,60,0.2);">
+      <div class="os-logo" style="background:rgba(251,146,60,0.1);">⚙️</div>
+      <div class="os-name" style="color:var(--accent4);">Arch Linux</div>
+      <div class="os-tagline" style="color:var(--accent4);">শুধু বিশেষজ্ঞদের জন্য</div>
+      <div class="os-desc">সম্পূর্ণ কাস্টমাইজযোগ্য। নিজের মতো করে সব সেটআপ করতে হয়। শেখার জন্য দুর্দান্ত কিন্তু শুরুতে কঠিন। "BTW I use Arch" বিখ্যাত মিম!</div>
+      <div class="os-tag" style="background:rgba(251,146,60,0.1);color:var(--accent4);border:1px solid rgba(251,146,60,0.3);">🔧 অ্যাডভান্সড</div>
+    </div>
+
+    <div class="os-card reveal" style="border-color:rgba(244,114,182,0.2);">
+      <div class="os-logo" style="background:rgba(244,114,182,0.1);">🐉</div>
+      <div class="os-name" style="color:var(--accent5);">Kali Linux</div>
+      <div class="os-tagline" style="color:var(--accent5);">Ethical Hacking OS</div>
+      <div class="os-desc">সাইবার সিকিউরিটি ও এথিক্যাল হ্যাকিংয়ের জন্য তৈরি। ৬০০+ নিরাপত্তা টুল আগে থেকেই ইনস্টল থাকে। Penetration Testing-এ বিশ্বসেরা।</div>
+      <div class="os-tag" style="background:rgba(244,114,182,0.1);color:var(--accent5);border:1px solid rgba(244,114,182,0.3);">🔒 সাইবার সিকিউরিটি</div>
+    </div>
+
+    <div class="os-card reveal" style="border-color:rgba(129,140,248,0.2);">
+      <div class="os-logo" style="background:rgba(129,140,248,0.1);">🍎</div>
+      <div class="os-name" style="color:var(--accent2);">macOS</div>
+      <div class="os-tagline" style="color:var(--accent2);">Apple এর পণ্য</div>
+      <div class="os-desc">অত্যন্ত স্থিতিশীল ও নিরাপদ। ডিজাইন, ভিডিও এডিটিং এবং ক্রিয়েটিভ কাজের জন্য পেশাদারদের পছন্দ। শুধু Apple ডিভাইসে চলে।</div>
+      <div class="os-tag" style="background:rgba(129,140,248,0.1);color:var(--accent2);border:1px solid rgba(129,140,248,0.3);">🎨 ক্রিয়েটিভ ওয়ার্ক</div>
+    </div>
+
+    <div class="os-card reveal" style="border-color:rgba(52,211,153,0.2);">
+      <div class="os-logo" style="background:rgba(52,211,153,0.1);">🐧</div>
+      <div class="os-name" style="color:var(--accent3);">Ubuntu</div>
+      <div class="os-tagline" style="color:var(--accent3);">Linux-এ শুরু করো এখানে</div>
+      <div class="os-desc">নতুনদের জন্য সবচেয়ে বেগিনার-ফ্রেন্ডলি Linux। বিনামূল্যে পাওয়া যায়, নিরাপদ এবং দ্রুত। প্রোগ্রামিং শেখার জন্য আদর্শ।</div>
+      <div class="os-tag" style="background:rgba(52,211,153,0.1);color:var(--accent3);border:1px solid rgba(52,211,153,0.3);">✅ নতুনদের জন্য</div>
+    </div>
+
+    <div class="os-card reveal" style="border-color:rgba(56,189,248,0.2);">
+      <div class="os-logo" style="background:rgba(56,189,248,0.08);">🤖</div>
+      <div class="os-name" style="color:var(--accent1);">Android</div>
+      <div class="os-tagline" style="color:var(--accent1);">মোবাইল OS</div>
+      <div class="os-desc">Google-এর তৈরি মোবাইল OS, Linux Kernel এর উপর ভিত্তি করে তৈরি। পৃথিবীর সবচেয়ে বেশি ব্যবহৃত মোবাইল OS। Play Store-এ লক্ষাধিক অ্যাপ।</div>
+      <div class="os-tag" style="background:rgba(56,189,248,0.08);color:var(--accent1);border:1px solid rgba(56,189,248,0.2);">📱 মোবাইল</div>
+    </div>
+
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ─── 6. FEATURES ─── -->
+<section id="features" class="section">
+  <div class="section-header reveal">
+    <div class="section-tag">পাঠ ০৬</div>
+    <h2 class="section-title">OS-এর মূল বৈশিষ্ট্যসমূহ</h2>
+    <p class="section-desc">একটি OS কোন কোন কাজ করে তা জানা খুবই গুরুত্বপূর্ণ।</p>
+  </div>
+
+  <div class="features-grid">
+
+    <div class="feature-card reveal">
+      <div class="feature-icon-wrap" style="background:rgba(56,189,248,0.1);">🔄</div>
+      <div class="feature-content">
+        <h4>প্রসেস ম্যানেজমেন্ট</h4>
+        <p>যখন তুমি একসাথে গান শোন, ব্রাউজ করো এবং ফাইল ডাউনলোড করো — OS প্রতিটি কাজকে আলাদা "প্রসেস" হিসেবে পরিচালনা করে। Kernel CPU সময় ভাগ করে দেয় যাতে সব কাজ একসাথে চলে মনে হয়।</p>
+      </div>
+    </div>
+
+    <div class="feature-card reveal">
+      <div class="feature-icon-wrap" style="background:rgba(129,140,248,0.1);">💾</div>
+      <div class="feature-content">
+        <h4>মেমোরি ম্যানেজমেন্ট</h4>
+        <p>RAM-এর সীমিত জায়গা বিভিন্ন প্রোগ্রামের মধ্যে ভাগ করে দেওয়াই মেমোরি ম্যানেজমেন্ট। OS নিশ্চিত করে কোনো প্রোগ্রাম যেন অন্যের মেমোরি এলাকায় প্রবেশ না করতে পারে — এটি নিরাপত্তার জন্য অত্যন্ত জরুরি।</p>
+      </div>
+    </div>
+
+    <div class="feature-card reveal">
+      <div class="feature-icon-wrap" style="background:rgba(52,211,153,0.1);">📁</div>
+      <div class="feature-content">
+        <h4>ফাইল সিস্টেম</h4>
+        <p>ফাইল তৈরি, মুছে ফেলা, কপি, পেস্ট — এই সব কাজ OS-এর ফাইল সিস্টেম করে। ফাইলগুলো কোথায় সংরক্ষিত আছে এবং কীভাবে পড়তে হবে তার সম্পূর্ণ নিয়ন্ত্রণ OS-এর হাতে।</p>
+      </div>
+    </div>
+
+    <div class="feature-card reveal">
+      <div class="feature-icon-wrap" style="background:rgba(251,146,60,0.1);">🔌</div>
+      <div class="feature-content">
+        <h4>ডিভাইস কন্ট্রোল</h4>
+        <p>প্রিন্টার, কীবোর্ড, মাউস, USB ড্রাইভ — প্রতিটি ডিভাইসের সাথে কথা বলতে OS ড্রাইভার ব্যবহার করে। নতুন ডিভাইস লাগালে OS সেটি চিনে নিয়ে সঠিকভাবে কাজ করায়।</p>
+      </div>
+    </div>
+
+    <div class="feature-card reveal">
+      <div class="feature-icon-wrap" style="background:rgba(244,114,182,0.1);">🔒</div>
+      <div class="feature-content">
+        <h4>নিরাপত্তা ও অনুমতি</h4>
+        <p>পাসওয়ার্ড, ব্যবহারকারীর অনুমতি (Permission), ফায়ারওয়াল — এসব OS পরিচালনা করে। কে কোন ফাইল দেখতে পাবে, কে কোন প্রোগ্রাম চালাতে পারবে — সব OS নির্ধারণ করে।</p>
+      </div>
+    </div>
+
+    <div class="feature-card reveal">
+      <div class="feature-icon-wrap" style="background:rgba(56,189,248,0.1);">🌐</div>
+      <div class="feature-content">
+        <h4>নেটওয়ার্ক ম্যানেজমেন্ট</h4>
+        <p>ইন্টারনেট সংযোগ, Wi-Fi, Bluetooth — সবকিছু OS নিয়ন্ত্রণ করে। ডেটা পাঠানো ও গ্রহণ করার নিয়মকানুন (TCP/IP Protocol) OS-ই মেনে চলে এবং বাস্তবায়ন করে।</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ─── COMPARISON TABLE ─── -->
+<section id="comparison" class="section">
+  <div class="section-header reveal">
+    <div class="section-tag" style="color:var(--accent2);background:var(--glow2);border-color:rgba(129,140,248,0.2)">তুলনা</div>
+    <h2 class="section-title">OS তুলনা ছক</h2>
+    <p class="section-desc">কোন OS তোমার জন্য সঠিক? এক নজরে দেখো।</p>
+  </div>
+
+  <div class="table-wrap reveal">
+    <table>
+      <thead>
+        <tr>
+          <th>OS</th>
+          <th>মূল্য</th>
+          <th>কঠিনতা</th>
+          <th>গেমিং</th>
+          <th>প্রোগ্রামিং</th>
+          <th>নিরাপত্তা</th>
+          <th>কাদের জন্য</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="table-os-name">🪟 Windows</span></td>
+          <td>পেইড</td>
+          <td><span class="difficulty-badge diff-easy">সহজ</span></td>
+          <td><span class="check">✅ চমৎকার</span></td>
+          <td><span class="check">✅ ভালো</span></td>
+          <td>মাঝারি</td>
+          <td>সবার জন্য</td>
+        </tr>
+        <tr>
+          <td><span class="table-os-name">🐧 Ubuntu</span></td>
+          <td>বিনামূল্যে</td>
+          <td><span class="difficulty-badge diff-easy">সহজ</span></td>
+          <td><span class="cross">❌ সীমিত</span></td>
+          <td><span class="check">✅ চমৎকার</span></td>
+          <td>উচ্চ</td>
+          <td>নতুন Linux ব্যবহারকারী</td>
+        </tr>
+        <tr>
+          <td><span class="table-os-name">🍎 macOS</span></td>
+          <td>Apple ডিভাইসে বিনামূল্যে</td>
+          <td><span class="difficulty-badge diff-easy">সহজ</span></td>
+          <td><span class="cross">❌ সীমিত</span></td>
+          <td><span class="check">✅ চমৎকার</span></td>
+          <td>উচ্চ</td>
+          <td>ক্রিয়েটিভ পেশাদার</td>
+        </tr>
+        <tr>
+          <td><span class="table-os-name">⚙️ Arch Linux</span></td>
+          <td>বিনামূল্যে</td>
+          <td><span class="difficulty-badge diff-hard">কঠিন</span></td>
+          <td><span class="check">✅ ভালো</span></td>
+          <td><span class="check">✅ চমৎকার</span></td>
+          <td>উচ্চ</td>
+          <td>বিশেষজ্ঞ ব্যবহারকারী</td>
+        </tr>
+        <tr>
+          <td><span class="table-os-name">🐉 Kali Linux</span></td>
+          <td>বিনামূল্যে</td>
+          <td><span class="difficulty-badge diff-hard">কঠিন</span></td>
+          <td><span class="cross">❌ না</span></td>
+          <td><span class="check">✅ চমৎকার</span></td>
+          <td>সর্বোচ্চ</td>
+          <td>সাইবার সিকিউরিটি</td>
+        </tr>
+        <tr>
+          <td><span class="table-os-name">🤖 Android</span></td>
+          <td>বিনামূল্যে</td>
+          <td><span class="difficulty-badge diff-easy">সহজ</span></td>
+          <td><span class="check">✅ ভালো</span></td>
+          <td><span class="cross">❌ সীমিত</span></td>
+          <td>মাঝারি</td>
+          <td>মোবাইল ব্যবহারকারী</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ─── LEARN MORE ─── -->
+<section id="learn" class="section">
+  <div class="section-header reveal">
+    <div class="section-tag" style="color:var(--accent3);background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.2)">আরও শিখুন</div>
+    <h2 class="section-title">পরবর্তী পদক্ষেপ</h2>
+    <p class="section-desc">OS সম্পর্কে আরও গভীরে যেতে চাইলে এই বিষয়গুলো অন্বেষণ করো।</p>
+  </div>
+
+  <div class="resources-grid">
+
+    <a href="https://ubuntu.com/download" target="_blank" class="resource-card reveal">
+      <div class="resource-icon">🐧</div>
+      <div class="resource-title">Ubuntu ডাউনলোড করো</div>
+      <div class="resource-desc">বিনামূল্যে Ubuntu ডাউনলোড করে নিজে ইনস্টল করার অভিজ্ঞতা নাও। ভার্চুয়াল মেশিনেও চালাতে পারো।</div>
+    </a>
+
+    <a href="https://linux.org/" target="_blank" class="resource-card reveal">
+      <div class="resource-icon">📚</div>
+      <div class="resource-title">Linux.org — বাংলায় শিখো</div>
+      <div class="resource-desc">Linux-এর অফিসিয়াল সাইটে টিউটোরিয়াল, ফোরাম এবং ডকুমেন্টেশন পাওয়া যায় নতুনদের জন্য।</div>
+    </a>
+
+    <a href="https://www.youtube.com/results?search_query=operating+system+bangla+tutorial" target="_blank" class="resource-card reveal">
+      <div class="resource-icon">🎥</div>
+      <div class="resource-title">YouTube-এ বাংলা টিউটোরিয়াল</div>
+      <div class="resource-desc">YouTube-এ "Operating System Bangla" সার্চ দিলে অনেক ভালো বাংলা ভিডিও পাবে OS সম্পর্কে।</div>
+    </a>
+
+    <div class="resource-card reveal" style="cursor:default;">
+      <div class="resource-icon">💻</div>
+      <div class="resource-title">টার্মিনাল কমান্ড শেখো</div>
+      <div class="resource-desc"><code style="background:var(--bg3);padding:0.1rem 0.4rem;border-radius:4px;font-size:0.8rem;">ls</code>, <code style="background:var(--bg3);padding:0.1rem 0.4rem;border-radius:4px;font-size:0.8rem;">cd</code>, <code style="background:var(--bg3);padding:0.1rem 0.4rem;border-radius:4px;font-size:0.8rem;">mkdir</code> — এই মৌলিক কমান্ডগুলো শেখো। Linux টার্মিনাল ব্যবহার করা একজন ভালো প্রোগ্রামারের অপরিহার্য দক্ষতা।</div>
+    </div>
+
+    <div class="resource-card reveal" style="cursor:default;">
+      <div class="resource-icon">🔧</div>
+      <div class="resource-title">ভার্চুয়াল মেশিন চেষ্টা করো</div>
+      <div class="resource-desc">VirtualBox বা VMware ব্যবহার করে তোমার বর্তমান OS-এর ভেতরে আরেকটি OS চালাও। নিরাপদে পরীক্ষা করার সেরা উপায়।</div>
+    </div>
+
+    <div class="resource-card reveal" style="cursor:default;">
+      <div class="resource-icon">📖</div>
+      <div class="resource-title">CS Fundamentals পড়ো</div>
+      <div class="resource-desc">Operating System Concepts (Silberschatz) বইটি OS শেখার বাইবেল। বাংলায় অনুবাদ না থাকলেও অনলাইনে অনেক সারসংক্ষেপ পাওয়া যায়।</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">🖥️ অপারেটিং সিস্টেম গাইড</div>
+  <p>শিক্ষার্থীদের জন্য বাংলায় তৈরি · Computer Science এর মজাদার যাত্রায় স্বাগতম</p>
+  <p style="margin-top:0.5rem;font-size:0.8rem;opacity:0.5;">ভালো লাগলে বন্ধুদের সাথে শেয়ার করো 🚀</p>
+</footer>
+
+<script>
+  // Hamburger
+  const ham = document.getElementById('hamburger');
+  const navLinks = document.getElementById('navLinks');
+  ham.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+  // Floating dots
+  const dotsContainer = document.getElementById('circuitDots');
+  const colors = ['#38bdf8','#818cf8','#34d399','#fb923c','#f472b6'];
+  for (let i = 0; i < 25; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot';
+    const size = Math.random() * 4 + 2;
+    dot.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${Math.random() * 100}%;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      animation-duration: ${Math.random() * 8 + 6}s;
+      animation-delay: ${Math.random() * 6}s;
+    `;
+    dotsContainer.appendChild(dot);
+  }
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 60);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // Nav active highlight on scroll
+  const sections = document.querySelectorAll('section[id]');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    navLinks.querySelectorAll('a').forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--accent1)' : '';
+    });
+  });
+</script>
+</body>
+</html>
